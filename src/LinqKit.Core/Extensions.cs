@@ -64,9 +64,29 @@ namespace LinqKit
 #if !NOEF
             return ExpandableQueryFactory<T>.Create(query, queryOptimizer);
 #else
+            if (LinqKitExtension.ThrowOnEntityFrameworkCoreAsyncProvider && IsEntityFrameworkCoreAsyncProvider(query.Provider))
+            {
+                throw new NotSupportedException(
+                    "LinqKit.Core's AsExpandable() was called on an Entity Framework Core query. The returned query does not support " +
+                    "EF Core's async operators (ToListAsync, FirstOrDefaultAsync, ...). Reference the LinqKit.Microsoft.EntityFrameworkCore " +
+                    "package and use LinqKit.Extensions.AsExpandable() instead, or set LinqKitExtension.ThrowOnEntityFrameworkCoreAsyncProvider " +
+                    "to false to allow synchronous-only usage.");
+            }
+
             return new ExpandableQuery<T>(query, queryOptimizer);
 #endif
         }
+
+#if NOEF
+        // Detected by name so that LinqKit.Core does not need a reference to Entity Framework Core.
+        private static bool IsEntityFrameworkCoreAsyncProvider(IQueryProvider provider)
+        {
+            return provider != null && provider.GetType().GetInterfaces().Any(i =>
+                i.Name == "IAsyncQueryProvider" &&
+                i.Namespace != null &&
+                i.Namespace.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal));
+        }
+#endif
 
 #if !NOEF
         private static class ExpandableQueryFactory<T>
