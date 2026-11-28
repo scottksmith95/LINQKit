@@ -17,6 +17,16 @@ namespace LinqKit
         /// </summary>
         [PublicAPI]
         public static Func<Expression, Expression> QueryOptimizer = e => e;
+
+        /// <summary>
+        /// When true (the default), LinqKit.Core's <c>AsExpandable()</c> throws a <see cref="NotSupportedException"/>
+        /// if the query comes from an Entity Framework Core provider, because the returned query does not support
+        /// EF Core's async operators (ToListAsync, FirstOrDefaultAsync, ...). Use the AsExpandable() from the
+        /// LinqKit.Microsoft.EntityFrameworkCore package instead, or set this to false to keep the old behavior
+        /// (synchronous execution only).
+        /// </summary>
+        [PublicAPI]
+        public static bool ThrowOnEntityFrameworkCoreAsyncProvider = true;
     }
 }
 #endif
